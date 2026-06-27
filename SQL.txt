@@ -1,0 +1,225 @@
+SQL
+
+
+mysql> desc college;
++----------+--------------+------+-----+---------+-------+ 
+| Field    | Type         | Null | Key | Default | Extra |
++----------+--------------+------+-----+---------+-------+
+| cid      | int          | NO   | PRI | NULL    |       |
+| cname    | varchar(200) | YES  |     | NULL    |       |
+| location | varchar(200) | YES  |     | NULL    |       |
++----------+--------------+------+-----+---------+-------+
+3 rows in set (0.00 sec)
+
+mysql> select * from college;
++-----+-------------+----------+
+| cid | cname       | location |    
++-----+-------------+----------+
+|   1 | ABC         | Pune     |
+|   3 | XYZ College | Nashik   |
+|   4 | PQR         | Nagpur   |
+|   5 | PQRS        | Dhule    |
++-----+-------------+----------+
+4 rows in set (0.00 sec)
+
+
+
+mysql> desc student;
++-------+--------------+------+-----+---------+-------+
+| Field | Type         | Null | Key | Default | Extra |
++-------+--------------+------+-----+---------+-------+
+| sid   | int          | NO   | PRI | NULL    |       |
+| sname | varchar(200) | YES  |     | NULL    |       |
+| did   | int          | YES  | MUL | NULL    |       |
+| age   | int          | YES  |     | NULL    |       |
++-------+--------------+------+-----+---------+-------+
+4 rows in set (0.00 sec)
+mysql> select * from student;
++-----+--------+------+------+
+| sid | sname  | did  | age  |
++-----+--------+------+------+
+|   1 | Mahesh |  101 |   22 |
+|   2 | Rahul  |  102 |   21 |
+|   3 | PQR    |  103 |   22 |
++-----+--------+------+------+
+3 rows in set (0.00 sec)
+
+
+
+ desc course;
++--------+--------------+------+-----+---------+-------+
+| Field  | Type         | Null | Key | Default | Extra |
++--------+--------------+------+-----+---------+-------+
+| coid   | int          | YES  |     | NULL    |       |
+| coname | varchar(200) | YES  |     | NULL    |       |
+| sid    | int          | YES  | MUL | NULL    |       |
++--------+--------------+------+-----+---------+-------+
+3 rows in set (0.00 sec)
+
+mysql> select * from course;
++------+--------+------+
+| coid | coname | sid  |
++------+--------+------+
+|  201 | Java   |    1 |
+|  202 | Python |    2 |
+|  203 | DBMS   |    3 |
++------+--------+------+
+3 rows in set (0.00 sec)
+
+
+mysql> desc department;
++-------+--------------+------+-----+---------+-------+
+| Field | Type         | Null | Key | Default | Extra |
++-------+--------------+------+-----+---------+-------+
+| did   | int          | NO   | PRI | NULL    |       |
+| dname | varchar(200) | YES  |     | NULL    |       |
+| cid   | int          | YES  | MUL | NULL    |       |
++-------+--------------+------+-----+---------+-------+
+3 rows in set (0.00 sec)
+mysql> select * from department;
++-----+------------+------+
+| did | dname      | cid  |
++-----+------------+------+
+| 101 | Computer   |    1 |
+| 102 | Mechanical |    3 |
+| 103 | Civil      |    4 |
+| 104 | Electrical |    5 |
++-----+------------+------+
+4 rows in set (0.00 sec)
+
+
+
+
+
+1.List all students with their department and college name.
+
+mysql> select student.sname , department.dname ,college.cname 
+from student inner join department on student.did=department.did 
+inner join college on department.cid=college.cid;
++--------+------------+-------------+
+| sname  | dname      | cname       |
++--------+------------+-------------+
+| Mahesh | Computer   | ABC         |
+| Rahul  | Mechanical | XYZ College |
+| PQR    | Civil      | PQR         |
++--------+------------+-------------+
+3 rows in set (0.00 sec)
+
+
+
+
+
+2. Show all departments and the number of students in each.
+ select department.dname,count(student.sid)as total_students 
+ from department 
+ inner join student on department.did=student.did group by department.dname;;
++------------+----------------+
+| dname      | total_students |
++------------+----------------+
+| Computer   |              1 |
+| Mechanical |              1 |
+| Civil      |              1 |
++------------+----------------+
+3 rows in set (0.01 sec)
+
+
+
+
+
+
+3. Display students who have not enrolled in any course.
+
+mysql> select student.sname 
+from student 
+left join course on student.sid=course.sid where course.sid is null;
+Empty set (0.00 sec)
+
+mysql>
+
+
+
+
+
+
+4. List each course, its student, their department, and college. 
+
+
+ select course.coname,student.sname,department.dname,college.cname
+ FROM course
+ inner join student on course.sid=student.sid 
+ inner join department on student.did=department.did
+ inner join college on department.cid=college.cid;
++--------+--------+------------+-------------+
+| coname | sname  | dname      | cname       |
++--------+--------+------------+-------------+
+| Java   | Mahesh | Computer   | ABC         |
+| Python | Rahul  | Mechanical | XYZ College |
+| DBMS   | PQR    | Civil      | PQR         |
++--------+--------+------------+-------------+
+3 rows in set (0.00 sec)
+
+mysql>
+
+
+
+
+
+
+8.. Find students who are the only ones in their department
+
+
+mysql> select student.sname,department.dname
+ from student 
+ inner join department on student.did =department.did
+ group by student.did,student.sid,student.sname,department.dname having count(*)=1;
++--------+------------+
+| sname  | dname      |
++--------+------------+
+| Mahesh | Computer   |
+| Rahul  | Mechanical |
+| PQR    | Civil      |
++--------+------------+
+3 rows in set (0.02 sec)
+
+mysql>
+
+
+
+
+
+
+
+11.. Find the names of students who belong to the department that is located in the 
+college named 'ABC'.
+
+ select student.sname from student 
+ inner join department on student.did = department.did 
+ inner join college on department.cid=college.cid 
+ where college.cname='abc';
++--------+
+| sname  |
++--------+
+| Mahesh |
++--------+
+1 row in set (0.00 sec)
+
+
+
+
+
+
+
+10.. Display all courses along with student name and their college location.
+
+mysql> select course.coname,student.sname,college.location
+ from course inner join student on course.sid=student.sid
+ inner join department on student.did=department.did 
+ inner join college on department.cid=college.cid;
++--------+--------+----------+
+| coname | sname  | location |
++--------+--------+----------+
+| Java   | Mahesh | Pune     |
+| Python | Rahul  | Nashik   |
+| DBMS   | PQR    | Nagpur   |
++--------+--------+----------+
+3 rows in set (0.00 sec)
